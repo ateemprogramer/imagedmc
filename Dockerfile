@@ -17,7 +17,9 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -d /home/container -m -u 1000 -s /bin/bash container
+# base image already ships a user with UID 1000; reuse it as "container"
+RUN EXISTING=$(getent passwd 1000 | cut -d: -f1) \
+    && if [ -n "$EXISTING" ] && [ "$EXISTING" != "container" ]; then usermod -l container -d /home/container -m "$EXISTING"; else useradd -d /home/container -m -u 1000 -s /bin/bash container; fi
 
 USER container
 ENV USER=container HOME=/home/container
