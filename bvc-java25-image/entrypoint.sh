@@ -1,32 +1,12 @@
-FROM eclipse-temurin:25-jre-resolute
+#!/bin/bash
+cd /home/container
 
-RUN apt-get update && apt-get install -y \
-    curl \
-    lsof \
-    ca-certificates \
-    openssl \
-    git \
-    tar \
-    sqlite3 \
-    fontconfig \
-    tzdata \
-    iproute2 \
-    libfreetype6 \
-    tini \
-    zip \
-    unzip \
-    && rm -rf /var/lib/apt/lists/*
+# Replace internal variables with applied startup commands
+INTERNAL_IP=$(ip route get 1 | awk '{print $NF;exit}')
+MODIFIED_STARTUP=$(echo -e ${STARTUP} | sed -e 's/{{/${/g' -e 's/}}/}/g')
+printf "\n%s\n" "----------------------"
+printf "%s\n" "Running Updated Startup Command: ${MODIFIED_STARTUP}"
+printf "%s\n" "----------------------"
 
-RUN useradd -d /home/container -m -u 1000 -s /bin/bash container
-
-USER container
-ENV USER=container HOME=/home/container
-WORKDIR /home/container
-
-STOPSIGNAL SIGINT
-
-COPY --chown=container:container entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
-CMD ["/entrypoint.sh"]
+# Run the startup command
+eval ${MODIFIED_STARTUP}
