@@ -26,7 +26,7 @@ jobs:
       - name: Build and Push Docker image
         uses: docker/build-push-action@v5
         with:
-          context: ./bvc-java25-image
+          context: .
           push: true
           platforms: linux/amd64
           tags: ghcr.io/${{ toLower(github.repository) }}:latest
